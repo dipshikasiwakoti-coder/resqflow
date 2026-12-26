@@ -2,8 +2,55 @@
 <html>
     <head>
         <title>donate | ResQFlow</title>
+        <style>
+            .detail { display: none; }
+            input:checked ~ .detail { display: inline; }
+        </style>
     </head>
     <body>
         <h1>Donate to ResQFlow</h1>
+        {% if error %}
+            <p style="color: red;">{{ error }}</p>
+        {% endif %}
+        <form method="post">
+            <label for="donor_name">Your name</label>
+            <input type="text" id="donor_name" name="donor_name" required>
+            
+            <div>
+                <input type="checkbox" id="money" name="categories" value="money">
+                <label for="money">Money</label>
+
+                <span class="detail">
+                    <input type="number" name="money_qty" min="1" placeholder="Amount in Rs.">
+                </span>
+            </div>
+
+            <div>
+                <input type="checkbox" id="clothes" name="categories" value="clothes">
+                <label for="clothes">Clothes</label>
+
+                <span class="detail">
+                    <input type="number" name="clothes_qty" min="1" placeholder="How many pieces?">
+                </span>
+            </div>
+
+            <div>
+                <input type="checkbox" id="food" name="categories" value="food" {% if 'food' in request.form.getlist('categories') %}checked{% endif %}>
+                <label for="food">Food</label>
+
+                <span class="detail">
+                    <input type="text" name="food_item"  placeholder="What?">
+                    <input type="number" name="food_qty" min="1" placeholder="Quantity?" value="{{ request.form.get('food_qty', '') }}">
+                    <select name="food_unit">
+                        <option value="">choose unit</option>
+                        <option value="kg">kg</option>
+                        <option value="packets">packets</option>
+                        <option value="litres">litres</option>
+                    </select>
+                </span>
+            </div>
+
+            <button type="submit">Donate</button>
+        </form>
     </body>
 </html>
