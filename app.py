@@ -75,3 +75,23 @@ def login():
         session["org_id"] = org[0]     # remember who logged in
         return "Logged in!"            # dashboard comes later
     return render_template("login.html")
+
+@app.route("/admin", methods=["GET", "POST"])
+def admin():
+    if request.method == "POST" and "admin_password" in request.form:
+        if request.form["admin_password"] == os.environ.get("ADMIN_PASSWORD"):
+            session["is_admin"] = True
+        else:
+            return render_template("admin.html", error="Wrong admin password.")
+
+    if not session.get("is_admin"):                 # not admin: show password box only
+        return render_template("admin.html")
+
+    db = sqlite3.connect("resqflow.db")
+    if request.method == "POST" and "action" in request.form:
+        db.execute("UPDATE organizations SET status = ? WHERE id = ?",
+                   (request.form["action"], request.form["org_id"]))
+        db.commit()
+    orgs = db.execute("SELECT id, name, email, phone, status FROM organizations").fetchall()
+    db.close()
+    return render_template("admin.html", orgs=orgs)

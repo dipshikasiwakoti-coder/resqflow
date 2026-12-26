@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html>
+<head><title>Admin | ResQFlow</title></head>
+<body>
+    <h1>Admin</h1>
+    {% if error %}<p style="color: red;">{{ error }}</p>{% endif %}
+
+    {% if not session.get('is_admin') %}
+        <form method="post">
+            <input type="password" name="admin_password" placeholder="Admin password" required>
+            <button type="submit">Log in</button>
+        </form>
+    {% else %}
+        <h2>Organizations</h2>
+        {% for org in orgs %}
+            <form method="post">
+                {{ org[1] }}, {{ org[2] }}, {{ org[3] }}: <b>{{ org[4] }}</b>
+                <input type="hidden" name="org_id" value="{{ org[0] }}">
+                <button name="action" value="Verified">Verify</button>
+                <button name="action" value="Rejected">Reject</button>
+            </form>
+        {% endfor %}
+    {% endif %}
+</body>
+</html>
