@@ -102,8 +102,16 @@ def admin():
         "r.estimated_cost, r.families, r.urgency, r.status "
         "FROM requests r JOIN organizations o ON o.id = r.organization_id "
         "WHERE r.status != 'Cancelled'").fetchall()
+    if request.method == "POST" and "confirm" in request.form:
+        db.execute("UPDATE donations SET status = CASE category "
+                   "WHEN 'money' THEN 'Confirmed' ELSE 'Received' END "
+                   "WHERE id = ? AND status = 'Pending'",
+                   (request.form["donation_id"],))
+        db.commit()
+    dons = db.execute("SELECT id, donor_name, item, quantity, unit, status "
+                      "FROM donations").fetchall()
     db.close()
-    return render_template("admin.html", orgs=orgs, requests=reqs)
+    return render_template("admin.html", orgs=orgs, requests=reqs, donations=dons)
 
 @app.route("/dashboard", methods=["GET", "POST"])
 def dashboard():

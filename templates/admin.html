@@ -35,6 +35,18 @@
         {% else %}
             <p>No requests yet.</p>
         {% endfor %}
+    <h2>Donations</h2>
+        {% for d in donations %}
+            <form method="post">
+                {{ d[1] }}: {{ d[2] }}, {{ d[3] }} {{ d[4] }}: <b>{{ d[5] }}</b>
+                <input type="hidden" name="donation_id" value="{{ d[0] }}">
+                {% if d[5] == 'Pending' %}
+                    <button name="confirm" value="yes">Confirm received</button>
+                {% endif %}
+            </form>
+        {% else %}
+            <p>No donations yet.</p>
+        {% endfor %}
     {% endif %}
 </body>
 </html>
