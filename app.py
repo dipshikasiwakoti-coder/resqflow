@@ -1,11 +1,13 @@
-from werkzeug.security import generate_password_hash
+import os
+from werkzeug.security import generate_password_hash, check_password_hash
 import sqlite3
-from flask import Flask, render_template, request             # get Flask
+from flask import Flask, render_template, request, session         
 
-app = Flask(__name__)                # create your website
+app = Flask(__name__)   
+app.secret_key = os.urandom(24)   # protects the login "wristband"           
 
-@app.route("/")                      # for the home page...
-def home():                          # ...run this function              
+@app.route("/")                     
+def home():                                      
     return render_template("home.html")
 
 @app.route("/donate", methods=["GET", "POST"])
@@ -55,3 +57,21 @@ def register():
             db.close()
         return "Registered! Waiting for verification."
     return render_template("register.html")
+
+@app.route("/login", methods=["GET", "POST"])
+def login():
+    if request.method == "POST":
+        db = sqlite3.connect("resqflow.db")
+        org = db.execute(
+            "SELECT id, password_hash, status FROM organizations WHERE email = ?",
+            (request.form["email"],)).fetchone()
+        db.close()
+
+        if org is None or not check_password_hash(org[1], request.form["password"]):
+            return render_template("login.html", error="Wrong email or password.")
+        if org[2] != "Verified":
+            return render_template("login.html", error="Waiting for verification.")
+
+        session["org_id"] = org[0]     # remember who logged in
+        return "Logged in!"            # dashboard comes later
+    return render_template("login.html")
