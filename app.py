@@ -1,7 +1,7 @@
 import os
 from werkzeug.security import generate_password_hash, check_password_hash
 import sqlite3
-from flask import Flask, render_template, request, session         
+from flask import Flask, render_template, request, session, redirect      
 
 app = Flask(__name__)   
 app.secret_key = os.urandom(24)   # protects the login "wristband"           
@@ -73,7 +73,7 @@ def login():
             return render_template("login.html", error="Waiting for verification.")
 
         session["org_id"] = org[0]     # remember who logged in
-        return "Logged in!"            # dashboard comes later
+        return redirect("/dashboard")
     return render_template("login.html")
 
 @app.route("/admin", methods=["GET", "POST"])
@@ -93,5 +93,46 @@ def admin():
                    (request.form["action"], request.form["org_id"]))
         db.commit()
     orgs = db.execute("SELECT id, name, email, phone, status FROM organizations").fetchall()
+    if request.method == "POST" and "decision" in request.form:
+        db.execute("UPDATE requests SET status = ? WHERE id = ? AND status = 'Pending'",
+                   (request.form["decision"], request.form["request_id"]))
+        db.commit()
+    reqs = db.execute(
+        "SELECT r.id, o.name, r.ward, r.item, r.quantity, r.unit, "
+        "r.estimated_cost, r.families, r.urgency, r.status "
+        "FROM requests r JOIN organizations o ON o.id = r.organization_id "
+        "WHERE r.status != 'Cancelled'").fetchall()
     db.close()
-    return render_template("admin.html", orgs=orgs)
+    return render_template("admin.html", orgs=orgs, requests=reqs)
+
+@app.route("/dashboard", methods=["GET", "POST"])
+def dashboard():
+    if "org_id" not in session:
+        return redirect("/login")
+    db = sqlite3.connect("resqflow.db")
+    if request.method == "POST":          # cancel: only own, only Pending
+        db.execute("UPDATE requests SET status = 'Cancelled' "
+                   "WHERE id = ? AND organization_id = ? AND status = 'Pending'",
+                   (request.form["cancel_id"], session["org_id"]))
+        db.commit()
+    rows = db.execute("SELECT id, item, quantity, unit, status FROM requests "
+                      "WHERE organization_id = ? AND status != 'Cancelled'",
+                      (session["org_id"],)).fetchall()
+    db.close()
+    return render_template("dashboard.html", requests=rows)
+
+@app.route("/new-request", methods=["GET", "POST"])
+def new_request():
+    if "org_id" not in session:
+        return redirect("/login")
+    if request.method == "POST":
+        fields = ["ward", "category", "item", "quantity", "unit",
+                "families", "estimated_cost", "urgency"]
+        values = [session["org_id"]] + [request.form[f] for f in fields]
+        db = sqlite3.connect("resqflow.db")
+        db.execute("INSERT INTO requests (organization_id, " + ", ".join(fields) +
+                ") VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)", values)
+        db.commit()
+        db.close()
+        return redirect("/dashboard")
+    return render_template("request_form.html")

@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html>
+<head><title>Dashboard | ResQFlow</title></head>
+<body>
+    <h1>My requests</h1>
+    <a href="/new-request">+ New request</a>
+
+    {% for r in requests %}
+        <form method="post">
+            {{ r[1] }}, {{ r[2] }} {{ r[3] }}: <b>{{ r[4] }}</b>
+            {% if r[4] == 'Pending' %}
+                <button name="cancel_id" value="{{ r[0] }}">Cancel request</button>
+            {% endif %}
+        </form>
+    {% else %}
+        <p>No requests yet.</p>
+    {% endfor %}
+</body>
+</html>

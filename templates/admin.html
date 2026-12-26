@@ -20,6 +20,21 @@
                 <button name="action" value="Rejected">Reject</button>
             </form>
         {% endfor %}
+        <h2>Requests</h2>
+        {% for r in requests %}
+            <form method="post">
+                {{ r[1] }} ({{ r[2] }}): {{ r[3] }} {{ r[4] }} {{ r[5] }},
+                Rs. {{ r[6] }}, {{ r[7] }} families, {{ r[8] }} urgency:
+                <b>{{ r[9] }}</b>
+                <input type="hidden" name="request_id" value="{{ r[0] }}">
+                {% if r[9] == 'Pending' %}
+                    <button name="decision" value="Approved">Approve</button>
+                    <button name="decision" value="Rejected">Reject</button>
+                {% endif %}
+            </form>
+        {% else %}
+            <p>No requests yet.</p>
+        {% endfor %}
     {% endif %}
 </body>
 </html>

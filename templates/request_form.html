@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html>
+<head><title>New request | ResQFlow</title></head>
+<body>
+    <h1>New request</h1>
+    <form method="post">
+        <label for="ward">Ward / locality:</label>
+        <input type="text" id="ward" name="ward" required><br><br>
+
+        <label for="category">Category:</label>
+        <select id="category" name="category" required>
+            <option value="">Choose category</option>
+            <option>Money</option>
+            <option>Food</option>
+            <option>Clothes</option>
+            <option>Medicine</option>
+            <option>Shelter</option>
+            <option>Other</option>
+        </select><br><br>
+
+        <label for="item">Item needed:</label>
+        <input type="text" id="item" name="item" placeholder="e.g. rice, cash relief" required><br><br>
+
+        <label for="quantity">Quantity (amount in Rs. for money):</label>
+        <input type="number" id="quantity" name="quantity" min="1" required><br><br>
+
+        <label for="unit">Unit:</label>
+        <input type="text" id="unit" name="unit" placeholder="kg, pieces, Rs" required><br><br>
+
+        <label for="families">Families affected:</label>
+        <input type="number" id="families" name="families" min="1" required><br><br>
+
+        <label for="estimated_cost">Estimated cost (Rs.):</label>
+        <input type="number" id="estimated_cost" name="estimated_cost" min="1" required><br><br>
+
+        <label for="urgency">Urgency:</label>
+        <select id="urgency" name="urgency">
+            <option>Low</option>
+            <option>Medium</option>
+            <option>High</option>
+        </select><br><br>
+
+        <button type="submit">Send request</button>
+    </form>
+    <br>
+    <a href="/dashboard">Back to my requests</a>
+</body>
+</html>
