@@ -1,0 +1,333 @@
+
+/* =========================
+   GENERAL STYLING
+========================= */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, Helvetica, sans-serif;
+    color: #333;
+    background-color: #fff;
+    line-height: 1.6;
+}
+
+a {
+    text-decoration: none;
+}
+
+
+/* =========================
+   NAVIGATION BAR
+========================= */
+
+.navbar {
+    width: 100%;
+    min-height: 75px;
+    padding: 15px 7%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background-color: #fff;
+    position: relative;
+    z-index: 10;
+}
+
+.logo {
+    font-size: 30px;
+    font-weight: bold;
+    color: #741b35;
+    letter-spacing: 1px;
+}
+
+.menu {
+    display: flex;
+    gap: 35px;
+}
+
+.menu a {
+    color: #4b2631;
+    font-size: 15px;
+    font-weight: 600;
+    transition: color 0.3s;
+}
+
+.menu a:hover {
+    color: #a52a4a;
+}
+
+#menu-toggle {
+    display: none;
+}
+
+.menu-icon {
+    display: none;
+    font-size: 28px;
+    color: #741b35;
+    cursor: pointer;
+}
+
+
+/* =========================
+   HERO SECTION
+========================= */
+
+.hero {
+    min-height: 570px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 80px 20px;
+
+    background:
+        linear-gradient(
+            rgba(48, 10, 25, 0.76),
+            rgba(48, 10, 25, 0.82)
+        ),
+        url("../images/relief-background.jpg");
+
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+}
+
+.hero-content {
+    max-width: 850px;
+    color: white;
+}
+
+.hero h1 {
+    font-size: 52px;
+    line-height: 1.2;
+    margin-bottom: 22px;
+    font-weight: 700;
+}
+
+.hero p {
+    font-size: 18px;
+    margin-bottom: 35px;
+    color: #f5e9ed;
+}
+
+
+/* =========================
+   BUTTONS
+========================= */
+
+.hero-buttons {
+    display: flex;
+    justify-content: center;
+    gap: 20px;
+    flex-wrap: wrap;
+}
+
+.btn {
+    display: inline-block;
+    padding: 14px 32px;
+    border-radius: 5px;
+    font-size: 14px;
+    font-weight: bold;
+    letter-spacing: 1px;
+    transition: 0.3s;
+}
+
+.btn-light {
+    background-color: white;
+    color: #741b35;
+}
+
+.btn-light:hover {
+    background-color: #f1dce3;
+}
+
+.btn-outline {
+    border: 2px solid white;
+    color: white;
+}
+
+.btn-outline:hover {
+    background-color: white;
+    color: #741b35;
+}
+
+.btn-maroon {
+    background-color: #741b35;
+    color: white;
+}
+
+.btn-maroon:hover {
+    background-color: #501124;
+}
+
+
+/* =========================
+   IMPACT SECTION
+========================= */
+
+.impact-section {
+    padding: 75px 7%;
+    text-align: center;
+    background-color: #fff;
+}
+
+.impact-section h2,
+.delivered-section h2 {
+    color: #741b35;
+    font-size: 32px;
+    margin-bottom: 15px;
+}
+
+.section-description {
+    color: #777;
+    font-size: 16px;
+    max-width: 650px;
+    margin: 0 auto 40px;
+}
+
+.impact-container {
+    display: flex;
+    justify-content: center;
+    gap: 25px;
+    flex-wrap: wrap;
+}
+
+.impact-card {
+    background-color: #fff7f9;
+    border: 1px solid #f0dce3;
+    border-radius: 10px;
+    padding: 30px 25px;
+    width: 280px;
+    min-height: 175px;
+    transition: 0.3s;
+}
+
+.impact-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 20px rgba(80, 17, 36, 0.10);
+}
+
+.impact-card h3 {
+    color: #741b35;
+    font-size: 20px;
+    margin-bottom: 12px;
+}
+
+.impact-card p {
+    color: #666;
+    font-size: 14px;
+}
+
+
+/* =========================
+   DELIVERED RELIEF SECTION
+========================= */
+
+.delivered-section {
+    padding: 70px 20px;
+    text-align: center;
+    background-color: #f8edf1;
+}
+
+.delivered-section p {
+    color: #666;
+    max-width: 650px;
+    margin: 0 auto 28px;
+}
+
+
+/* =========================
+   FOOTER
+========================= */
+
+.footer {
+    background-color: #3b101f;
+    color: white;
+    text-align: center;
+    padding: 35px 20px;
+}
+
+.footer h2 {
+    font-size: 26px;
+    margin-bottom: 8px;
+}
+
+.footer p {
+    color: #e8cbd4;
+    font-size: 14px;
+}
+
+.copyright {
+    margin-top: 18px;
+    font-size: 12px !important;
+}
+
+
+/* =========================
+   MOBILE RESPONSIVENESS
+========================= */
+
+@media (max-width: 768px) {
+
+    .navbar {
+        padding: 15px 5%;
+    }
+
+    .menu-icon {
+        display: block;
+    }
+
+    .menu {
+        display: none;
+        position: absolute;
+        top: 75px;
+        left: 0;
+        width: 100%;
+        background-color: white;
+        flex-direction: column;
+        gap: 0;
+        box-shadow: 0 5px 10px rgba(0, 0, 0, 0.1);
+    }
+
+    .menu a {
+        padding: 15px 25px;
+        border-top: 1px solid #f0e1e6;
+    }
+
+    #menu-toggle:checked ~ .menu {
+        display: flex;
+    }
+
+    .hero {
+        min-height: 500px;
+    }
+
+    .hero h1 {
+        font-size: 36px;
+    }
+
+    .hero p {
+        font-size: 16px;
+    }
+
+    .impact-section h2,
+    .delivered-section h2 {
+        font-size: 26px;
+    }
+}
+
+@media (max-width: 480px) {
+
+    .hero h1 {
+        font-size: 30px;
+    }
+
+    .btn {
+        width: 100%;
+        max-width: 260px;
+    }
+}
