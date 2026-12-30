@@ -12,6 +12,12 @@
                 <button name="cancel_id" value="{{ r[0] }}">Cancel request</button>
             {% endif %}
         </form>
+        {% if r[4] == 'Approved' %}
+            <form method="post" action="/upload-proof/{{ r[0] }}" enctype="multipart/form-data">
+                <input type="file" name="proof" accept=".jpg,.jpeg,.png,.pdf" required>
+                <button>Upload proof</button>
+            </form>
+        {% endif %}
     {% else %}
         <p>No requests yet.</p>
     {% endfor %}

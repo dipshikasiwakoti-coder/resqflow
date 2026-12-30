@@ -1,3 +1,4 @@
+import uuid
 import os
 from werkzeug.security import generate_password_hash, check_password_hash
 import sqlite3
@@ -7,8 +8,16 @@ app = Flask(__name__)
 app.secret_key = os.urandom(24)   # protects the login "wristband"           
 
 @app.route("/")                     
-def home():                                      
-    return render_template("home.html")
+def home():
+    db = sqlite3.connect("resqflow.db")
+    received = db.execute("SELECT COALESCE(SUM(quantity), 0) FROM donations "
+                          "WHERE category = 'money' AND status = 'Confirmed'").fetchone()[0]
+    approved = db.execute("SELECT COALESCE(SUM(estimated_cost), 0) FROM requests "
+                          "WHERE status IN ('Approved', 'Reported delivered', "
+                          "'Verified', 'Disputed')").fetchone()[0]
+    db.close()
+    return render_template("home.html", received=received, approved=approved,
+                           available=received - approved)
 
 @app.route("/donate", methods=["GET", "POST"])
 def donate():
@@ -144,3 +153,23 @@ def new_request():
         db.close()
         return redirect("/dashboard")
     return render_template("request_form.html")
+
+@app.route("/upload-proof/<int:request_id>", methods=["POST"])
+def upload_proof(request_id):
+    if "org_id" not in session:
+        return redirect("/login")
+    file = request.files["proof"]
+    ext = file.filename.rsplit(".", 1)[-1].lower()
+    if ext not in ("jpg", "jpeg", "png", "pdf"):
+        return "Only JPG, PNG or PDF files."
+    filename = uuid.uuid4().hex + "." + ext          # unique, safe name
+    db = sqlite3.connect("resqflow.db")
+    cur = db.execute("UPDATE requests SET status = 'Reported delivered', proof_path = ? "
+                     "WHERE id = ? AND organization_id = ? AND status = 'Approved'",
+                     (filename, request_id, session["org_id"]))
+    if cur.rowcount:                                 # only their own approved request
+        os.makedirs("uploads", exist_ok=True)
+        file.save(os.path.join("uploads", filename))
+        db.commit()
+    db.close()
+    return redirect("/dashboard")
