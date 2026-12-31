@@ -1,0 +1,177 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ResQFlow | Donor Dashboard</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body class="donor-dashboard-body">
+
+<div class="dashboard-layout">
+
+    <aside class="sidebar">
+        <a href="{{ url_for('donor_dashboard') }}" class="sidebar-logo">ResQFlow</a>
+
+        <nav class="sidebar-nav">
+            <a href="{{ url_for('donor_dashboard') }}" class="active">Dashboard</a>
+            <a href="#relief-needs">Donate</a>
+            <a href="{{ url_for('my_donations') }}">My Donations</a>
+            <a href="{{ url_for('about') }}">About Us</a>
+        </nav>
+
+        <a href="{{ url_for('logout') }}" class="sidebar-logout">Logout</a>
+    </aside>
+
+    <main class="dashboard-main">
+
+        <section class="dashboard-welcome">
+            <div>
+                <p class="dashboard-eyebrow">DONOR PORTAL</p>
+                <h1>Welcome, {{ user.full_name }}!</h1>
+                <p>Your support can make a real difference in someone's life.</p>
+            </div>
+        </section>
+
+        <section class="needs-overview">
+            <div class="section-heading">
+                <h2>Community Needs</h2>
+                <p>Explore the essential supplies currently needed by affected communities.</p>
+            </div>
+
+            <div class="category-grid">
+
+                {% set categories = [
+                    'Food',
+                    'Clothes',
+                    'Hygiene',
+                    'Shelter',
+                    'Medical Supplies',
+                    'Others'
+                ] %}
+
+                {% for category in categories %}
+                    {% set category_items = approved_needs | selectattr('category', 'equalto', category) | list %}
+
+                    <div class="category-card">
+                        <h3>{{ category }}</h3>
+                        <p>{{ category_items | length }} item(s) needed</p>
+                    </div>
+                {% endfor %}
+
+            </div>
+        </section>
+
+        <section class="relief-needs-section" id="relief-needs">
+
+            <div class="section-heading">
+                <h2>Current Relief Requests</h2>
+                <p>Choose an item you would like to contribute.</p>
+            </div>
+
+            {% if approved_needs %}
+
+                {% for item in approved_needs %}
+
+                    {% set remaining = item.quantity_requested - item.pledged_quantity %}
+
+                    <div class="need-card">
+
+                        <div class="need-card-top">
+                            <div>
+                                <span class="need-category">{{ item.category }}</span>
+                                <h3>{{ item.item_name }}</h3>
+                                <p>
+                                    {{ item.office_name }},
+                                    Ward {{ item.ward_number }},
+                                    {{ item.municipality }},
+                                    {{ item.district }}
+                                </p>
+                            </div>
+
+                            <span class="urgency urgency-{{ item.urgency | lower }}">
+                                {{ item.urgency }} Priority
+                            </span>
+                        </div>
+
+                        <div class="need-details">
+                            <div>
+                                <span>Required</span>
+                                <strong>{{ item.quantity_requested }} {{ item.unit }}</strong>
+                            </div>
+
+                            <div>
+                                <span>Pledged</span>
+                                <strong>{{ item.pledged_quantity }} {{ item.unit }}</strong>
+                            </div>
+
+                            <div>
+                                <span>Remaining</span>
+                                <strong>{{ remaining }} {{ item.unit }}</strong>
+                            </div>
+
+                            <div>
+                                <span>Affected Families</span>
+                                <strong>{{ item.affected_families }}</strong>
+                            </div>
+                        </div>
+
+                        {% if remaining > 0 %}
+                            <a href="{{ url_for('donate', item_id=item.item_id) }}"
+                               class="donate-item-button">
+                                DONATE THIS ITEM
+                            </a>
+                        {% else %}
+                            <span class="need-complete">Need Fully Pledged</span>
+                        {% endif %}
+
+                    </div>
+
+                {% endfor %}
+
+            {% else %}
+
+                <div class="empty-state">
+                    <h3>No approved relief requests yet.</h3>
+                    <p>Please check again later.</p>
+                </div>
+
+            {% endif %}
+
+        </section>
+
+        <section class="recent-donations-section">
+            <div class="section-heading">
+                <h2>Your Recent Donations</h2>
+                <a href="{{ url_for('my_donations') }}">View All</a>
+            </div>
+
+            {% if recent_donations %}
+
+                {% for donation in recent_donations %}
+                    <div class="recent-donation-card">
+                        <div>
+                            <strong>Donation #{{ donation.id }}</strong>
+                            <p>Quantity: {{ donation.quantity }}</p>
+                        </div>
+
+                        <span class="donation-status">
+                            {{ donation.status }}
+                        </span>
+                    </div>
+                {% endfor %}
+
+            {% else %}
+
+                <p>You haven't made any donations yet.</p>
+
+            {% endif %}
+        </section>
+
+    </main>
+</div>
+
+</body>
+</html>

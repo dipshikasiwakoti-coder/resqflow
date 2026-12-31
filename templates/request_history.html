@@ -1,0 +1,160 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ResQFlow | Request History</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body class="donor-dashboard-body">
+
+<div class="dashboard-layout">
+
+    <aside class="sidebar">
+        <a href="{{ url_for('ward_dashboard') }}" class="sidebar-logo">ResQFlow</a>
+
+        <nav class="sidebar-nav">
+            <a href="{{ url_for('ward_dashboard') }}">Dashboard</a>
+
+            {% if session.get('role') == 'ward' %}
+                <a href="{{ url_for('submit_needs') }}">Submit Needs</a>
+            {% endif %}
+
+            <a href="{{ url_for('request_history') }}" class="active">Request History</a>
+            <a href="{{ url_for('about') }}">About Us</a>
+        </nav>
+
+        <a href="{{ url_for('logout') }}" class="sidebar-logout">Logout</a>
+    </aside>
+
+    <main class="dashboard-main">
+
+        <section class="dashboard-welcome">
+            <div>
+                <p class="dashboard-eyebrow">WARD OFFICE PORTAL</p>
+                <h1>Request History</h1>
+                <p>Track the relief requests submitted by your ward office.</p>
+            </div>
+        </section>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% for category, message in messages %}
+                <div class="form-message {{ category }}">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endwith %}
+
+        <section class="relief-needs-section">
+
+            <div class="section-heading">
+                <h2>All Submitted Requests</h2>
+                <p>{{ requests | length }} request(s) recorded</p>
+            </div>
+
+            {% if requests %}
+
+                {% for relief_request in requests %}
+
+                    <div class="need-card">
+
+                        <div class="need-card-top">
+
+                            <div>
+                                <span class="need-category">
+                                    Request #{{ relief_request.id }}
+                                </span>
+
+                                <h3>
+                                    {{ relief_request.affected_families }} Affected Families
+                                </h3>
+
+                                <p>
+                                    {% if relief_request.affected_people %}
+                                        {{ relief_request.affected_people }} affected people
+                                    {% else %}
+                                        Affected people count not provided
+                                    {% endif %}
+                                </p>
+                            </div>
+
+                            <div>
+                                <span class="urgency urgency-{{ relief_request.urgency | lower }}">
+                                    {{ relief_request.urgency }} Priority
+                                </span>
+                                <p><strong>{{ relief_request.status }}</strong></p>
+                            </div>
+
+                        </div>
+
+                        <div class="need-details">
+
+                            <div>
+                                <span>Submitted On</span>
+                                <strong>{{ relief_request.created_at }}</strong>
+                            </div>
+
+                            <div>
+                                <span>Request ID</span>
+                                <strong>#{{ relief_request.id }}</strong>
+                            </div>
+
+                        </div>
+
+                        {% if relief_request.description %}
+                            <p>{{ relief_request.description }}</p>
+                        {% endif %}
+
+                        <div class="request-items-list">
+
+                            <h4>Required Relief Items</h4>
+
+                            {% for item in items[relief_request.id] %}
+
+                                <div class="recent-donation-card">
+
+                                    <div>
+                                        <span class="need-category">{{ item.category }}</span>
+                                        <strong>{{ item.item_name }}</strong>
+                                    </div>
+
+                                    <strong>
+                                        {{ item.quantity_requested }} {{ item.unit }}
+                                    </strong>
+
+                                </div>
+
+                            {% endfor %}
+
+                        </div>
+
+                        {% if relief_request.status == 'Rejected' and relief_request.rejection_reason %}
+                            <div class="form-message error">
+                                <strong>Rejection Reason:</strong>
+                                {{ relief_request.rejection_reason }}
+                            </div>
+                        {% endif %}
+
+                    </div>
+
+                {% endfor %}
+
+            {% else %}
+
+                <div class="empty-state">
+                    <h3>No requests found.</h3>
+                    <p>Your submitted relief requests will appear here.</p>
+                </div>
+
+            {% endif %}
+
+        </section>
+
+    </main>
+
+</div>
+
+</body>
+</html>

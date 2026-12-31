@@ -1,0 +1,180 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ward Verification | ResQFlow</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body class="dashboard-body">
+
+<div class="dashboard-layout">
+
+    <aside class="sidebar">
+        <div class="sidebar-logo">
+            <h2>ResQFlow</h2>
+            <p>ADMIN PANEL</p>
+        </div>
+
+        <nav class="sidebar-nav">
+            <a href="{{ url_for('admin_dashboard') }}">Dashboard</a>
+            <a href="{{ url_for('admin_wards') }}" class="active">Ward Verification</a>
+            <a href="{{ url_for('admin_requests') }}">Manage Requests</a>
+            <a href="{{ url_for('admin_donations') }}">Manage Donations</a>
+            <a href="{{ url_for('admin_deliveries') }}">Manage Deliveries</a>
+            <a href="{{ url_for('transparency') }}">Transparency Records</a>
+            <a href="{{ url_for('about') }}">About Us</a>
+        </nav>
+
+        <a href="{{ url_for('logout') }}" class="sidebar-logout">Logout</a>
+    </aside>
+
+    <main class="dashboard-main">
+
+        <div class="dashboard-welcome">
+            <p class="dashboard-eyebrow">ADMINISTRATION</p>
+            <h1>Ward Verification</h1>
+            <p>Review and verify registered ward offices before allowing them to submit relief requests.</p>
+        </div>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% for category, message in messages %}
+                <div class="form-message {{ category }}">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endwith %}
+
+        <section class="admin-wards-section">
+
+            <div class="section-heading">
+                <h2>Registered Ward Offices</h2>
+                <p>Review the information provided by each ward office.</p>
+            </div>
+
+            {% if wards %}
+
+                {% for ward in wards %}
+
+                    <div class="admin-ward-card">
+
+                        <div class="admin-ward-header">
+                            <div>
+                                <span class="ward-status {{ ward.status|lower }}">
+                                    {{ ward.status }}
+                                </span>
+
+                                <h3>{{ ward.office_name }}</h3>
+                                <p>Ward {{ ward.ward_number }}, {{ ward.municipality }}, {{ ward.district }}</p>
+                            </div>
+                        </div>
+
+                        <div class="admin-ward-details">
+
+                            <div>
+                                <strong>Contact Person</strong>
+                                <p>{{ ward.full_name }}</p>
+                            </div>
+
+                            <div>
+                                <strong>Email</strong>
+                                <p>{{ ward.email }}</p>
+                            </div>
+
+                            <div>
+                                <strong>Phone</strong>
+                                <p>{{ ward.phone or 'Not provided' }}</p>
+                            </div>
+
+                            <div>
+                                <strong>Province</strong>
+                                <p>{{ ward.province }}</p>
+                            </div>
+
+                            <div>
+                                <strong>Address</strong>
+                                <p>{{ ward.address }}</p>
+                            </div>
+
+                            <div>
+                                <strong>Registration Date</strong>
+                                <p>{{ ward.created_at }}</p>
+                            </div>
+
+                        </div>
+
+                        {% if ward.status == 'Pending' %}
+
+                            <div class="admin-ward-actions">
+
+                                <form method="POST"
+                                      action="{{ url_for('review_ward', ward_id=ward.id) }}">
+
+                                    <input type="hidden" name="action" value="Verified">
+
+                                    <button type="submit" class="verify-button">
+                                        Verify Ward
+                                    </button>
+
+                                </form>
+
+                                <form method="POST"
+                                      action="{{ url_for('review_ward', ward_id=ward.id) }}"
+                                      class="reject-ward-form">
+
+                                    <input type="hidden" name="action" value="Rejected">
+
+                                    <label for="reason-{{ ward.id }}">Reason for rejection</label>
+
+                                    <textarea
+                                        id="reason-{{ ward.id }}"
+                                        name="rejection_reason"
+                                        placeholder="Explain why this ward registration is rejected..."
+                                        required></textarea>
+
+                                    <button type="submit" class="reject-button">
+                                        Reject Ward
+                                    </button>
+
+                                </form>
+
+                            </div>
+
+                        {% elif ward.status == 'Rejected' %}
+
+                            <div class="ward-rejection-info">
+                                <strong>Rejection Reason:</strong>
+                                <p>{{ ward.rejection_reason }}</p>
+                            </div>
+
+                        {% else %}
+
+                            <p class="ward-verified-message">
+                                This ward office has been verified.
+                            </p>
+
+                        {% endif %}
+
+                    </div>
+
+                {% endfor %}
+
+            {% else %}
+
+                <div class="empty-state">
+                    <h3>No Ward Registrations Yet</h3>
+                    <p>Registered ward offices will appear here.</p>
+                </div>
+
+            {% endif %}
+
+        </section>
+
+    </main>
+
+</div>
+
+</body>
+</html>

@@ -1,0 +1,195 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Donations | ResQFlow</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body class="dashboard-body">
+
+<div class="dashboard-layout">
+
+    <aside class="sidebar">
+        <div class="sidebar-logo">
+            <h2>ResQFlow</h2>
+            <p>ADMIN PANEL</p>
+        </div>
+
+        <nav class="sidebar-nav">
+            <a href="{{ url_for('admin_dashboard') }}">Dashboard</a>
+            <a href="{{ url_for('admin_wards') }}">Ward Verification</a>
+            <a href="{{ url_for('admin_requests') }}">Manage Requests</a>
+            <a href="{{ url_for('admin_donations') }}" class="active">Manage Donations</a>
+            <a href="{{ url_for('admin_deliveries') }}">Manage Deliveries</a>
+            <a href="{{ url_for('transparency') }}">Transparency Records</a>
+            <a href="{{ url_for('about') }}">About Us</a>
+        </nav>
+
+        <a href="{{ url_for('logout') }}" class="sidebar-logout">Logout</a>
+    </aside>
+
+    <main class="dashboard-main">
+
+        <div class="dashboard-welcome">
+            <p class="dashboard-eyebrow">ADMINISTRATION</p>
+            <h1>Manage Donations</h1>
+            <p>Review and manage relief donations submitted by donors.</p>
+        </div>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% for category, message in messages %}
+                <div class="form-message {{ category }}">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endwith %}
+
+        <section class="admin-donations-section">
+
+            <div class="section-heading">
+                <h2>All Donations</h2>
+                <p>Review donor pledges and their associated relief needs.</p>
+            </div>
+
+            {% if donations %}
+
+                {% for donation in donations %}
+
+                    <div class="admin-donation-card">
+
+                        <div class="admin-donation-header">
+
+                            <div>
+                                <span class="donation-status {{ donation.status|lower }}">
+                                    {{ donation.status }}
+                                </span>
+
+                                <h3>Donation #{{ donation.id }}</h3>
+                                <p>Submitted: {{ donation.created_at }}</p>
+                            </div>
+
+                            <div class="admin-donation-quantity">
+                                <strong>{{ donation.quantity }}</strong>
+                                <span>{{ donation.unit }}</span>
+                            </div>
+
+                        </div>
+
+                        <div class="admin-donation-details">
+
+                            <div>
+                                <strong>Donor</strong>
+                                <p>{{ donation.donor_name }}</p>
+                            </div>
+
+                            <div>
+                                <strong>Email</strong>
+                                <p>{{ donation.donor_email }}</p>
+                            </div>
+
+                            <div>
+                                <strong>Relief Item</strong>
+                                <p>{{ donation.item_name }}</p>
+                            </div>
+
+                            <div>
+                                <strong>Category</strong>
+                                <p>{{ donation.category }}</p>
+                            </div>
+
+                            <div>
+                                <strong>Receiving Ward</strong>
+                                <p>{{ donation.office_name }}</p>
+                            </div>
+
+                            <div>
+                                <strong>Ward Number</strong>
+                                <p>{{ donation.ward_number }}</p>
+                            </div>
+
+                        </div>
+
+                        {% if donation.status == 'Submitted' %}
+
+                            <div class="admin-donation-actions">
+
+                                <form method="POST"
+                                      action="{{ url_for('review_donation', donation_id=donation.id) }}">
+
+                                    <input type="hidden" name="action" value="Approved">
+
+                                    <button type="submit" class="verify-button">
+                                        Approve Donation
+                                    </button>
+
+                                </form>
+
+                                <form method="POST"
+                                      action="{{ url_for('review_donation', donation_id=donation.id) }}"
+                                      class="reject-donation-form">
+
+                                    <input type="hidden" name="action" value="Rejected">
+
+                                    <label for="donation-reason-{{ donation.id }}">
+                                        Reason for rejection
+                                    </label>
+
+                                    <textarea
+                                        id="donation-reason-{{ donation.id }}"
+                                        name="rejection_reason"
+                                        placeholder="Explain why this donation is rejected..."
+                                        required></textarea>
+
+                                    <button type="submit" class="reject-button">
+                                        Reject Donation
+                                    </button>
+
+                                </form>
+
+                            </div>
+
+                        {% elif donation.status == 'Rejected' %}
+
+                            <div class="donation-rejection-info">
+                                <strong>Rejection Reason:</strong>
+                                <p>{{ donation.rejection_reason }}</p>
+                            </div>
+
+                        {% elif donation.status == 'Approved' %}
+
+                            <p class="donation-approved-message">
+                                This donation has been approved and is awaiting delivery assignment.
+                            </p>
+
+                        {% elif donation.status == 'Assigned' %}
+
+                            <p class="donation-assigned-message">
+                                This donation has been assigned to a delivery.
+                            </p>
+
+                        {% endif %}
+
+                    </div>
+
+                {% endfor %}
+
+            {% else %}
+
+                <div class="empty-state">
+                    <h3>No Donations Yet</h3>
+                    <p>Donations submitted by donors will appear here.</p>
+                </div>
+
+            {% endif %}
+
+        </section>
+
+    </main>
+
+</div>
+
+</body>
+</html>

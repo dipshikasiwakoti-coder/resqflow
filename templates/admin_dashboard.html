@@ -1,0 +1,146 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ResQFlow | Admin Dashboard</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body class="donor-dashboard-body">
+
+<div class="dashboard-layout">
+
+    <aside class="sidebar">
+
+        <a href="{{ url_for('admin_dashboard') }}" class="sidebar-logo">
+            ResQFlow
+        </a>
+
+        <nav class="sidebar-nav">
+            <a href="{{ url_for('admin_dashboard') }}" class="active">
+                Dashboard
+            </a>
+
+            <a href="{{ url_for('admin_wards') }}">
+                Ward Verification
+            </a>
+
+            <a href="{{ url_for('admin_requests') }}">
+                Manage Requests
+            </a>
+
+            <a href="{{ url_for('admin_donations') }}">
+                Manage Donations
+            </a>
+
+            <a href="{{ url_for('admin_deliveries') }}">
+                Manage Deliveries
+            </a>
+
+            <a href="{{ url_for('transparency') }}">
+                Transparency Records
+            </a>
+
+            <a href="{{ url_for('about') }}">
+                About Us
+            </a>
+        </nav>
+
+        <a href="{{ url_for('logout') }}" class="sidebar-logout">
+            Logout
+        </a>
+
+    </aside>
+
+    <main class="dashboard-main">
+
+        <section class="dashboard-welcome">
+            <div>
+                <p class="dashboard-eyebrow">ADMINISTRATION PORTAL</p>
+                <h1>Admin Dashboard</h1>
+                <p>Monitor and manage the ResQFlow relief operation.</p>
+            </div>
+        </section>
+
+        <section class="needs-overview">
+
+            <div class="section-heading">
+                <h2>Relief Operation Overview</h2>
+                <p>Current activities requiring administrative attention.</p>
+            </div>
+
+            <div class="category-grid">
+
+                <div class="category-card">
+                    <h3>Pending Ward Verifications</h3>
+                    <p>{{ counts.pending_wards }}</p>
+                    <a href="{{ url_for('admin_wards') }}">Review Wards</a>
+                </div>
+
+                <div class="category-card">
+                    <h3>Pending Relief Requests</h3>
+                    <p>{{ counts.pending_requests }}</p>
+                    <a href="{{ url_for('admin_requests') }}">Review Requests</a>
+                </div>
+
+                <div class="category-card">
+                    <h3>Donations Awaiting Review</h3>
+                    <p>{{ counts.pending_donations }}</p>
+                    <a href="{{ url_for('admin_donations') }}">Review Donations</a>
+                </div>
+
+                <div class="category-card">
+                    <h3>Active Deliveries</h3>
+                    <p>{{ counts.active_deliveries }}</p>
+                    <a href="{{ url_for('admin_deliveries') }}">Track Deliveries</a>
+                </div>
+
+            </div>
+
+        </section>
+
+        <section class="relief-needs-section">
+
+            <div class="section-heading">
+                <h2>Administrative Tasks</h2>
+                <p>Select a section to manage the relief process.</p>
+            </div>
+
+            <div class="category-grid">
+
+                <div class="category-card">
+                    <h3>Ward Verification</h3>
+                    <p>Verify or reject ward office registrations.</p>
+                    <a href="{{ url_for('admin_wards') }}">Open Section</a>
+                </div>
+
+                <div class="category-card">
+                    <h3>Relief Requests</h3>
+                    <p>Review and approve or reject submitted needs.</p>
+                    <a href="{{ url_for('admin_requests') }}">Open Section</a>
+                </div>
+
+                <div class="category-card">
+                    <h3>Donations</h3>
+                    <p>Review donations submitted by donors.</p>
+                    <a href="{{ url_for('admin_donations') }}">Open Section</a>
+                </div>
+
+                <div class="category-card">
+                    <h3>Deliveries</h3>
+                    <p>Manage and update relief delivery statuses.</p>
+                    <a href="{{ url_for('admin_deliveries') }}">Open Section</a>
+                </div>
+
+            </div>
+
+        </section>
+
+    </main>
+
+</div>
+
+</body>
+</html>

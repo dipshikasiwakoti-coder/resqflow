@@ -7,10 +7,12 @@
     <title>ResQFlow | Transparency</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
 </head>
+
 <body>
 
 <header class="navbar">
     <a href="{{ url_for('home') }}" class="logo">ResQFlow</a>
+
     <nav class="menu">
         <a href="{{ url_for('home') }}">Home</a>
         <a href="{{ url_for('about') }}">About Us</a>
@@ -18,11 +20,128 @@
 </header>
 
 <section class="delivered-section">
-    <h2>Transparency Dashboard</h2>
-    <p>Track completed relief deliveries and see how community support reaches affected areas.</p>
-    <p>Our transparency records will be displayed here.</p>
 
-    <a href="{{ url_for('home') }}" class="btn btn-maroon">Back to Home</a>
+    <div class="transparency-heading">
+        <p class="dashboard-eyebrow">ACCOUNTABILITY & TRUST</p>
+        <h2>Transparency Dashboard</h2>
+        <p>
+            Track completed relief deliveries and see how community
+            support reaches flood-affected communities.
+        </p>
+    </div>
+
+    <div class="transparency-summary">
+        <div>
+            <h3>{{ deliveries|length }}</h3>
+            <p>Completed Deliveries</p>
+        </div>
+    </div>
+
+    <div class="transparency-records">
+
+        <h2>Completed Delivery Records</h2>
+
+        {% if deliveries %}
+
+            {% for delivery in deliveries %}
+
+                <div class="transparency-card">
+
+                    <div class="transparency-card-header">
+
+                        <div>
+                            <h3>Delivery #{{ delivery.id }}</h3>
+                            <p>
+                                Completed:
+                                {{ delivery.delivered_at or 'Date unavailable' }}
+                            </p>
+                        </div>
+
+                        <span class="delivery-status status-delivered">
+                            Delivered
+                        </span>
+
+                    </div>
+
+                    <div class="transparency-details">
+
+                        <div>
+                            <strong>Donor</strong>
+                            <p>{{ delivery.donor_name }}</p>
+                        </div>
+
+                        <div>
+                            <strong>Items Delivered</strong>
+                            <p>{{ delivery_items[delivery.id]|length }} items</p>
+                        </div>
+
+                    </div>
+
+                    <div class="transparency-item">
+
+                        <h4>Delivered Items</h4>
+
+                        <div class="table-wrapper">
+
+                            <table class="delivery-items-table">
+
+                                <thead>
+                                    <tr>
+                                        <th>Item</th>
+                                        <th>Category</th>
+                                        <th>Quantity</th>
+                                        <th>Receiving Ward</th>
+                                    </tr>
+                                </thead>
+
+                                <tbody>
+
+                                    {% for item in delivery_items[delivery.id] %}
+
+                                        <tr>
+                                            <td>{{ item.item_name }}</td>
+                                            <td>{{ item.category }}</td>
+                                            <td>{{ item.quantity }} {{ item.unit }}</td>
+                                            <td>
+                                                {{ item.office_name }},
+                                                Ward {{ item.ward_number }},
+                                                {{ item.municipality }},
+                                                {{ item.district }}
+                                            </td>
+                                        </tr>
+
+                                    {% endfor %}
+
+                                </tbody>
+
+                            </table>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            {% endfor %}
+
+        {% else %}
+
+            <div class="empty-state">
+                <h3>No Completed Deliveries Yet</h3>
+                <p>
+                    Completed relief deliveries will appear here
+                    once their status is marked as Delivered.
+                </p>
+            </div>
+
+        {% endif %}
+
+    </div>
+
+    <a href="{{ url_for('home') }}" class="btn btn-maroon">
+        Back to Home
+    </a>
+
 </section>
 
 </body>

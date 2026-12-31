@@ -88,6 +88,7 @@ def about():
     return render_template("about.html")
 
 
+
 @app.route("/transparency")
 def transparency():
     db = get_db()
@@ -97,29 +98,45 @@ def transparency():
             deliveries.id,
             deliveries.created_at,
             deliveries.delivered_at,
-            wards.office_name,
-            wards.ward_number,
-            wards.municipality,
-            wards.district,
-            users.full_name AS donor_name,
-            request_items.item_name,
-            request_items.category,
-            donations.quantity,
-            request_items.unit
-        FROM delivery_items
-        JOIN deliveries ON deliveries.id = delivery_items.delivery_id
-        JOIN donations ON donations.id = delivery_items.donation_id
-        JOIN users ON users.id = donations.donor_id
-        JOIN request_items ON request_items.id = donations.request_item_id
-        JOIN relief_requests ON relief_requests.id = request_items.request_id
-        JOIN wards ON wards.id = relief_requests.ward_id
+            users.full_name AS donor_name
+        FROM deliveries
+        JOIN users ON users.id = deliveries.donor_id
         WHERE deliveries.status = 'Delivered'
         ORDER BY deliveries.delivered_at DESC
     """).fetchall()
 
-    db.close()
-    return render_template("transparency.html", deliveries=deliveries)
+    delivery_items = {}
 
+    for delivery in deliveries:
+        delivery_items[delivery["id"]] = db.execute("""
+            SELECT
+                request_items.item_name,
+                request_items.category,
+                donations.quantity,
+                request_items.unit,
+                wards.office_name,
+                wards.ward_number,
+                wards.municipality,
+                wards.district
+            FROM delivery_items
+            JOIN donations
+                ON donations.id = delivery_items.donation_id
+            JOIN request_items
+                ON request_items.id = donations.request_item_id
+            JOIN relief_requests
+                ON relief_requests.id = request_items.request_id
+            JOIN wards
+                ON wards.id = relief_requests.ward_id
+            WHERE delivery_items.delivery_id = ?
+        """, (delivery["id"],)).fetchall()
+
+    db.close()
+
+    return render_template(
+        "transparency.html",
+        deliveries=deliveries,
+        delivery_items=delivery_items
+    )
 
 # --------------------------------------------------
 # REGISTRATION
@@ -291,6 +308,7 @@ def logout():
 # DONOR DASHBOARD
 # --------------------------------------------------
 
+
 @app.route("/donor/dashboard")
 @login_required("donor")
 def donor_dashboard():
@@ -303,9 +321,11 @@ def donor_dashboard():
             request_items.item_name,
             request_items.quantity_requested,
             request_items.unit,
+            relief_requests.id AS request_id,
             relief_requests.urgency,
             relief_requests.affected_families,
             relief_requests.affected_people,
+            wards.id AS ward_id,
             wards.office_name,
             wards.ward_number,
             wards.municipality,
@@ -340,18 +360,22 @@ def donor_dashboard():
         LIMIT 5
     """, (session["user_id"],)).fetchall()
 
+    user = get_logged_in_user()
     db.close()
 
     return render_template(
         "donor_dashboard.html",
+        user=user,
         approved_needs=approved_needs,
         recent_donations=recent_donations
     )
 
 
+
 # --------------------------------------------------
 # DONATE TO AN APPROVED NEED
 # --------------------------------------------------
+
 
 @app.route("/donor/donate/<int:item_id>", methods=["GET", "POST"])
 @login_required("donor")
@@ -391,22 +415,29 @@ def donate(item_id):
         try:
             quantity = int(request.form.get("quantity", "0"))
 
-            if quantity <= 0 or quantity > remaining:
+            if remaining <= 0:
+                flash("This item has already received all the requested quantity.", "error")
+
+            elif quantity <= 0 or quantity > remaining:
                 flash(
                     f"Enter a quantity between 1 and {remaining}.",
                     "error"
                 )
+
             else:
-                db.execute("""
+                cursor = db.execute("""
                     INSERT INTO donations (donor_id, request_item_id, quantity)
                     VALUES (?, ?, ?)
                 """, (session["user_id"], item_id, quantity))
 
+                donation_id = cursor.lastrowid
                 db.commit()
+
                 flash(
-                    "Donation recorded. Your donation ID is shown in My Donations.",
+                    f"Donation successful! Your Donation ID is #{donation_id}.",
                     "success"
                 )
+
                 db.close()
                 return redirect(url_for("my_donations"))
 
@@ -418,7 +449,12 @@ def donate(item_id):
             flash(f"Donation could not be recorded: {error}", "error")
 
     db.close()
-    return render_template("donate.html", item=item, remaining=remaining)
+
+    return render_template(
+        "donate.html",
+        item=item,
+        remaining=remaining
+    )
 
 
 # --------------------------------------------------
@@ -1040,13 +1076,18 @@ def admin_deliveries():
     )
 
 
+
 @app.route("/admin/delivery/<int:delivery_id>/status", methods=["POST"])
 @login_required("admin")
 def update_delivery_status(delivery_id):
     new_status = request.form.get("status")
 
-    if new_status not in ["Prepared", "In Transit", "Delivered", "Cancelled"]:
-        abort(400)
+    allowed_transitions = {
+        "Prepared": ["In Transit", "Cancelled"],
+        "In Transit": ["Delivered", "Cancelled"],
+        "Delivered": [],
+        "Cancelled": []
+    }
 
     db = get_db()
 
@@ -1059,28 +1100,27 @@ def update_delivery_status(delivery_id):
         db.close()
         abort(404)
 
-    if delivery["status"] == "Delivered":
-        db.close()
-        flash("A delivered record cannot be changed.", "error")
-        return redirect(url_for("admin_deliveries"))
+    current_status = delivery["status"]
 
-    if delivery["status"] == "Cancelled" and new_status != "Cancelled":
+    if new_status not in allowed_transitions.get(current_status, []):
         db.close()
-        flash("A cancelled delivery cannot be reopened.", "error")
+        flash(
+            f"Invalid status change: {current_status} to {new_status}.",
+            "error"
+        )
         return redirect(url_for("admin_deliveries"))
 
     db.execute("""
         UPDATE deliveries
         SET status = ?
-        WHERE id = ?
-    """, (new_status, delivery_id))
+        WHERE id = ? AND status = ?
+    """, (new_status, delivery_id, current_status))
 
     db.commit()
     db.close()
 
-    flash("Delivery status updated.", "success")
+    flash("Delivery status updated successfully.", "success")
     return redirect(url_for("admin_deliveries"))
-
 
 # --------------------------------------------------
 # ADMIN ACCOUNT CREATION COMMAND

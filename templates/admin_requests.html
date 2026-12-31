@@ -1,0 +1,228 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Requests | ResQFlow</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body class="dashboard-body">
+
+<div class="dashboard-layout">
+
+    <aside class="sidebar">
+        <div class="sidebar-logo">
+            <h2>ResQFlow</h2>
+            <p>ADMIN PANEL</p>
+        </div>
+
+        <nav class="sidebar-nav">
+            <a href="{{ url_for('admin_dashboard') }}">Dashboard</a>
+            <a href="{{ url_for('admin_wards') }}">Ward Verification</a>
+            <a href="{{ url_for('admin_requests') }}" class="active">Manage Requests</a>
+            <a href="{{ url_for('admin_donations') }}">Manage Donations</a>
+            <a href="{{ url_for('admin_deliveries') }}">Manage Deliveries</a>
+            <a href="{{ url_for('transparency') }}">Transparency Records</a>
+            <a href="{{ url_for('about') }}">About Us</a>
+        </nav>
+
+        <a href="{{ url_for('logout') }}" class="sidebar-logout">Logout</a>
+    </aside>
+
+    <main class="dashboard-main">
+
+        <div class="dashboard-welcome">
+            <p class="dashboard-eyebrow">ADMINISTRATION</p>
+            <h1>Manage Relief Requests</h1>
+            <p>Review the needs submitted by verified ward offices.</p>
+        </div>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% for category, message in messages %}
+                <div class="form-message {{ category }}">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endwith %}
+
+        <section class="admin-requests-section">
+
+            <div class="section-heading">
+                <h2>All Relief Requests</h2>
+                <p>Review affected families, urgency and requested supplies.</p>
+            </div>
+
+            {% if requests %}
+
+                {% for relief_request in requests %}
+
+                    <div class="admin-request-card">
+
+                        <div class="admin-request-header">
+
+                            <div>
+                                <span class="request-status {{ relief_request.status|lower }}">
+                                    {{ relief_request.status }}
+                                </span>
+
+                                <h3>{{ relief_request.office_name }}</h3>
+
+                                <p>
+                                    Ward {{ relief_request.ward_number }},
+                                    {{ relief_request.municipality }},
+                                    {{ relief_request.district }}
+                                </p>
+                            </div>
+
+                            <div class="request-urgency {{ relief_request.urgency|lower }}">
+                                {{ relief_request.urgency }} Urgency
+                            </div>
+
+                        </div>
+
+                        <div class="admin-request-stats">
+
+                            <div>
+                                <strong>{{ relief_request.affected_families }}</strong>
+                                <span>Affected Families</span>
+                            </div>
+
+                            <div>
+                                <strong>
+                                    {{ relief_request.affected_people if relief_request.affected_people else 'N/A' }}
+                                </strong>
+                                <span>Affected People</span>
+                            </div>
+
+                            <div>
+                                <strong>#{{ relief_request.id }}</strong>
+                                <span>Request ID</span>
+                            </div>
+
+                        </div>
+
+                        <div class="admin-request-description">
+                            <strong>Description</strong>
+                            <p>{{ relief_request.description or 'No additional description provided.' }}</p>
+                        </div>
+
+                        <div class="admin-request-items">
+
+                            <h4>Requested Relief Items</h4>
+
+                            {% if items[relief_request.id] %}
+
+                                <div class="request-table-wrapper">
+                                    <table class="request-items-table">
+                                        <thead>
+                                            <tr>
+                                                <th>Category</th>
+                                                <th>Item</th>
+                                                <th>Quantity</th>
+                                                <th>Unit</th>
+                                            </tr>
+                                        </thead>
+
+                                        <tbody>
+                                            {% for item in items[relief_request.id] %}
+                                                <tr>
+                                                    <td>{{ item.category }}</td>
+                                                    <td>{{ item.item_name }}</td>
+                                                    <td>{{ item.quantity_requested }}</td>
+                                                    <td>{{ item.unit }}</td>
+                                                </tr>
+                                            {% endfor %}
+                                        </tbody>
+                                    </table>
+                                </div>
+
+                            {% else %}
+
+                                <p>No items listed.</p>
+
+                            {% endif %}
+
+                        </div>
+
+                        <div class="admin-request-date">
+                            <strong>Submitted:</strong>
+                            {{ relief_request.created_at }}
+                        </div>
+
+                        {% if relief_request.status == 'Pending' %}
+
+                            <div class="admin-request-actions">
+
+                                <form method="POST"
+                                      action="{{ url_for('review_request', request_id=relief_request.id) }}">
+
+                                    <input type="hidden" name="action" value="Approved">
+
+                                    <button type="submit" class="verify-button">
+                                        Approve Request
+                                    </button>
+
+                                </form>
+
+                                <form method="POST"
+                                      action="{{ url_for('review_request', request_id=relief_request.id) }}"
+                                      class="reject-request-form">
+
+                                    <input type="hidden" name="action" value="Rejected">
+
+                                    <label for="request-reason-{{ relief_request.id }}">
+                                        Reason for rejection
+                                    </label>
+
+                                    <textarea
+                                        id="request-reason-{{ relief_request.id }}"
+                                        name="rejection_reason"
+                                        placeholder="Explain why this request is rejected..."
+                                        required></textarea>
+
+                                    <button type="submit" class="reject-button">
+                                        Reject Request
+                                    </button>
+
+                                </form>
+
+                            </div>
+
+                        {% elif relief_request.status == 'Rejected' %}
+
+                            <div class="request-rejection-info">
+                                <strong>Rejection Reason:</strong>
+                                <p>{{ relief_request.rejection_reason }}</p>
+                            </div>
+
+                        {% elif relief_request.status == 'Approved' %}
+
+                            <p class="request-approved-message">
+                                This request has been approved.
+                            </p>
+
+                        {% endif %}
+
+                    </div>
+
+                {% endfor %}
+
+            {% else %}
+
+                <div class="empty-state">
+                    <h3>No Relief Requests Yet</h3>
+                    <p>Requests submitted by ward offices will appear here.</p>
+                </div>
+
+            {% endif %}
+
+        </section>
+
+    </main>
+
+</div>
+
+</body>
+</html>

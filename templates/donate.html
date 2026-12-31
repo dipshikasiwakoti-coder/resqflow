@@ -1,56 +1,133 @@
+
 <!DOCTYPE html>
-<html>
-    <head>
-        <title>donate | ResQFlow</title>
-        <style>
-            .detail { display: none; }
-            input:checked ~ .detail { display: inline; }
-        </style>
-    </head>
-    <body>
-        <h1>Donate to ResQFlow</h1>
-        {% if error %}
-            <p style="color: red;">{{ error }}</p>
-        {% endif %}
-        <form method="post">
-            <label for="donor_name">Your name</label>
-            <input type="text" id="donor_name" name="donor_name" required>
-            
-            <div>
-                <input type="checkbox" id="money" name="categories" value="money">
-                <label for="money">Money</label>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ResQFlow | Donate Supplies</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
 
-                <span class="detail">
-                    <input type="number" name="money_qty" min="1" placeholder="Amount in Rs.">
-                </span>
+<body class="donor-dashboard-body">
+
+<div class="dashboard-layout">
+
+    <aside class="sidebar">
+        <a href="{{ url_for('donor_dashboard') }}" class="sidebar-logo">ResQFlow</a>
+
+        <nav class="sidebar-nav">
+            <a href="{{ url_for('donor_dashboard') }}">Dashboard</a>
+            <a href="{{ url_for('donor_dashboard') }}#relief-needs" class="active">Donate</a>
+            <a href="{{ url_for('my_donations') }}">My Donations</a>
+            <a href="{{ url_for('about') }}">About Us</a>
+        </nav>
+
+        <a href="{{ url_for('logout') }}" class="sidebar-logout">Logout</a>
+    </aside>
+
+    <main class="dashboard-main">
+
+        <section class="donation-form-container">
+
+            <a href="{{ url_for('donor_dashboard') }}#relief-needs" class="back-link">
+                &larr; Back to Community Needs
+            </a>
+
+            <div class="section-heading">
+                <p class="dashboard-eyebrow">CONTRIBUTE SUPPLIES</p>
+                <h2>Make a Donation</h2>
+                <p>Choose the quantity you would like to contribute.</p>
             </div>
 
-            <div>
-                <input type="checkbox" id="clothes" name="categories" value="clothes">
-                <label for="clothes">Clothes</label>
+            <div class="selected-item-card">
 
-                <span class="detail">
-                    <input type="number" name="clothes_qty" min="1" placeholder="How many pieces?">
+                <span class="need-category">{{ item.category }}</span>
+
+                <h2>{{ item.item_name }}</h2>
+
+                <p>
+                    {{ item.office_name }},
+                    Ward {{ item.ward_number }},
+                    {{ item.municipality }},
+                    {{ item.district }}
+                </p>
+
+                <span class="urgency urgency-{{ item.urgency | lower }}">
+                    {{ item.urgency }} Priority
                 </span>
+
+                <div class="donation-quantity-details">
+
+                    <div>
+                        <span>Total Required</span>
+                        <strong>{{ item.quantity_requested }} {{ item.unit }}</strong>
+                    </div>
+
+                    <div>
+                        <span>Already Pledged</span>
+                        <strong>{{ item.pledged_quantity }} {{ item.unit }}</strong>
+                    </div>
+
+                    <div>
+                        <span>Remaining</span>
+                        <strong>{{ remaining }} {{ item.unit }}</strong>
+                    </div>
+
+                </div>
+
             </div>
 
-            <div>
-                <input type="checkbox" id="food" name="categories" value="food" {% if 'food' in request.form.getlist('categories') %}checked{% endif %}>
-                <label for="food">Food</label>
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% for category, message in messages %}
+                    <div class="form-message {{ category }}">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endwith %}
 
-                <span class="detail">
-                    <input type="text" name="food_item"  placeholder="What?">
-                    <input type="number" name="food_qty" min="1" placeholder="Quantity?" value="{{ request.form.get('food_qty', '') }}">
-                    <select name="food_unit">
-                        <option value="">choose unit</option>
-                        <option value="kg">kg</option>
-                        <option value="packets">packets</option>
-                        <option value="litres">litres</option>
-                    </select>
-                </span>
-            </div>
+            {% if remaining > 0 %}
 
-            <button type="submit">Donate</button>
-        </form>
-    </body>
+                <form method="POST" class="donation-form">
+
+                    <label for="quantity">
+                        How much would you like to donate?
+                    </label>
+
+                    <input
+                        type="number"
+                        id="quantity"
+                        name="quantity"
+                        min="1"
+                        max="{{ remaining }}"
+                        step="1"
+                        required
+                        placeholder="Enter quantity in {{ item.unit }}"
+                    >
+
+                    <p class="quantity-hint">
+                        You can donate between 1 and {{ remaining }} {{ item.unit }}.
+                    </p>
+
+                    <button type="submit" class="donate-item-button">
+                        SUBMIT DONATION
+                    </button>
+
+                </form>
+
+            {% else %}
+
+                <div class="empty-state">
+                    <h3>This need is fully pledged.</h3>
+                    <p>Thank you for your interest in helping this community.</p>
+                </div>
+
+            {% endif %}
+
+        </section>
+
+    </main>
+
+</div>
+
+</body>
 </html>

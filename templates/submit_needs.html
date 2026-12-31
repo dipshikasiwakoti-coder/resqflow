@@ -1,0 +1,171 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ResQFlow | Submit Relief Needs</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body class="donor-dashboard-body">
+
+<div class="dashboard-layout">
+
+    <aside class="sidebar">
+        <a href="{{ url_for('ward_dashboard') }}" class="sidebar-logo">ResQFlow</a>
+
+        <nav class="sidebar-nav">
+            <a href="{{ url_for('ward_dashboard') }}">Dashboard</a>
+            <a href="{{ url_for('submit_needs') }}" class="active">Submit Needs</a>
+            <a href="{{ url_for('request_history') }}">Request History</a>
+            <a href="{{ url_for('about') }}">About Us</a>
+        </nav>
+
+        <a href="{{ url_for('logout') }}" class="sidebar-logout">Logout</a>
+    </aside>
+
+    <main class="dashboard-main">
+
+        <section class="donation-form-container">
+
+            <a href="{{ url_for('ward_dashboard') }}" class="back-link">
+                &larr; Back to Dashboard
+            </a>
+
+            <div class="section-heading">
+                <p class="dashboard-eyebrow">WARD OFFICE PORTAL</p>
+                <h2>Submit Relief Needs</h2>
+                <p>Provide accurate information about the affected families and supplies required in your ward.</p>
+            </div>
+
+            <div class="selected-item-card">
+                <h3>{{ ward.office_name }}</h3>
+                <p>
+                    Ward {{ ward.ward_number }},
+                    {{ ward.municipality }},
+                    {{ ward.district }}
+                </p>
+                <p>Only verified ward offices can submit relief requests.</p>
+            </div>
+
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% for category, message in messages %}
+                    <div class="form-message {{ category }}">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endwith %}
+
+            <form method="POST" class="donation-form">
+
+                <h3>1. Affected Population</h3>
+
+                <label for="affected_families">Number of Affected Families *</label>
+                <input
+                    type="number"
+                    id="affected_families"
+                    name="affected_families"
+                    min="1"
+                    step="1"
+                    required
+                    placeholder="Enter number of families"
+                >
+
+                <label for="affected_people">Number of Affected People</label>
+                <input
+                    type="number"
+                    id="affected_people"
+                    name="affected_people"
+                    min="1"
+                    step="1"
+                    placeholder="Optional"
+                >
+
+                <h3>2. Request Priority</h3>
+
+                <label for="urgency">Urgency Level *</label>
+                <select id="urgency" name="urgency" required>
+                    <option value="">Select urgency</option>
+                    <option value="Low">Low</option>
+                    <option value="Medium">Medium</option>
+                    <option value="High">High</option>
+                    <option value="Critical">Critical</option>
+                </select>
+
+                <label for="description">Additional Information</label>
+                <textarea
+                    id="description"
+                    name="description"
+                    rows="4"
+                    placeholder="Describe the flood situation and any important information about the affected area."
+                ></textarea>
+
+                <h3>3. Required Relief Items</h3>
+
+                <p class="quantity-hint">
+                    Add at least one item. You can add up to 10 items in one request.
+                    Leave unused rows completely empty.
+                </p>
+
+                {% for i in range(1, 11) %}
+
+                    <div class="request-item-row">
+
+                        <h4>Item {{ i }}</h4>
+
+                        <label for="category_{{ i }}">Category</label>
+                        <select id="category_{{ i }}" name="category_{{ i }}">
+                            <option value="">Select category</option>
+                            <option value="Food">Food</option>
+                            <option value="Clothes">Clothes</option>
+                            <option value="Hygiene">Hygiene</option>
+                            <option value="Shelter">Shelter</option>
+                            <option value="Medical Supplies">Medical Supplies</option>
+                            <option value="Others">Others</option>
+                        </select>
+
+                        <label for="item_name_{{ i }}">Item Name</label>
+                        <input
+                            type="text"
+                            id="item_name_{{ i }}"
+                            name="item_name_{{ i }}"
+                            placeholder="Example: Rice"
+                        >
+
+                        <label for="quantity_{{ i }}">Required Quantity</label>
+                        <input
+                            type="number"
+                            id="quantity_{{ i }}"
+                            name="quantity_{{ i }}"
+                            min="1"
+                            step="1"
+                            placeholder="Example: 100"
+                        >
+
+                        <label for="unit_{{ i }}">Unit</label>
+                        <input
+                            type="text"
+                            id="unit_{{ i }}"
+                            name="unit_{{ i }}"
+                            placeholder="Example: kg, packets, pieces"
+                        >
+
+                    </div>
+
+                {% endfor %}
+
+                <button type="submit" class="donate-item-button">
+                    SUBMIT RELIEF REQUEST
+                </button>
+
+            </form>
+
+        </section>
+
+    </main>
+
+</div>
+
+</body>
+</html>

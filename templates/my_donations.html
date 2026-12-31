@@ -1,0 +1,196 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Donations | ResQFlow</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body class="dashboard-body">
+
+<div class="dashboard-layout">
+
+    <aside class="sidebar">
+
+        <div class="sidebar-logo">
+            <h2>ResQFlow</h2>
+            <p>DONOR PANEL</p>
+        </div>
+
+        <nav class="sidebar-nav">
+            <a href="{{ url_for('donor_dashboard') }}">Dashboard</a>
+            <a href="{{ url_for('donor_dashboard') }}">Donate</a>
+            <a href="{{ url_for('my_donations') }}" class="active">My Donations</a>
+            <a href="{{ url_for('about') }}">About Us</a>
+        </nav>
+
+        <a href="{{ url_for('logout') }}" class="sidebar-logout">Logout</a>
+
+    </aside>
+
+    <main class="dashboard-main">
+
+        <div class="dashboard-welcome">
+            <p class="dashboard-eyebrow">DONOR PORTAL</p>
+            <h1>My Donations</h1>
+            <p>Track your donated supplies and their delivery progress.</p>
+        </div>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% for category, message in messages %}
+                <div class="form-message {{ category }}">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endwith %}
+
+        <section class="my-donations-section">
+
+            <div class="section-heading">
+                <h2>Donation History</h2>
+                <p>Here are all the donations you have submitted.</p>
+            </div>
+
+            {% if donations %}
+
+                <form method="POST" action="{{ url_for('create_delivery') }}">
+
+                    <div class="delivery-selection-info">
+                        <h3>Create a Delivery</h3>
+                        <p>
+                            Select one or more approved donations to combine
+                            them into a single delivery.
+                        </p>
+                    </div>
+
+                    {% for donation in donations %}
+
+                        <div class="my-donation-card">
+
+                            <div class="my-donation-header">
+
+                                <div>
+                                    <h3>Donation #{{ donation.id }}</h3>
+                                    <p>Submitted: {{ donation.created_at }}</p>
+                                </div>
+
+                                <span class="donation-status {{ donation.status|lower }}">
+                                    {{ donation.status }}
+                                </span>
+
+                            </div>
+
+                            {% if donation.status == 'Approved' and not donation.delivery_id %}
+
+                                <label class="donation-selection">
+                                    <input
+                                        type="checkbox"
+                                        name="donation_ids"
+                                        value="{{ donation.id }}"
+                                    >
+                                    Select this donation for delivery
+                                </label>
+
+                            {% endif %}
+
+                            <div class="my-donation-details">
+
+                                <div>
+                                    <strong>Item</strong>
+                                    <p>{{ donation.item_name }}</p>
+                                </div>
+
+                                <div>
+                                    <strong>Category</strong>
+                                    <p>{{ donation.category }}</p>
+                                </div>
+
+                                <div>
+                                    <strong>Quantity</strong>
+                                    <p>{{ donation.quantity }} {{ donation.unit }}</p>
+                                </div>
+
+                                <div>
+                                    <strong>Receiving Ward</strong>
+                                    <p>{{ donation.office_name }}</p>
+                                </div>
+
+                                <div>
+                                    <strong>Ward Number</strong>
+                                    <p>{{ donation.ward_number }}</p>
+                                </div>
+
+                            </div>
+
+                            <div class="my-donation-delivery">
+
+                                <strong>Delivery Information</strong>
+
+                                {% if donation.delivery_id %}
+
+                                    <p>
+                                        Delivery ID: #{{ donation.delivery_id }}
+                                    </p>
+
+                                    <p>
+                                        Delivery Status:
+                                        <span class="delivery-status {{ donation.delivery_status|lower|replace(' ', '-') }}">
+                                            {{ donation.delivery_status }}
+                                        </span>
+                                    </p>
+
+                                {% elif donation.status == 'Rejected' %}
+
+                                    <p>Your donation was rejected and will not be delivered.</p>
+
+                                {% elif donation.status == 'Submitted' %}
+
+                                    <p>Your donation is awaiting admin review.</p>
+
+                                {% elif donation.status == 'Approved' %}
+
+                                    <p>Your donation is approved and awaiting delivery assignment.</p>
+
+                                {% else %}
+
+                                    <p>Your donation is being processed.</p>
+
+                                {% endif %}
+
+                            </div>
+
+                        </div>
+
+                    {% endfor %}
+
+                    <div class="create-delivery-action">
+                        <button type="submit" class="create-delivery-btn">
+                            Create Delivery
+                        </button>
+                    </div>
+
+                </form>
+
+            {% else %}
+
+                <div class="empty-state">
+                    <h3>No Donations Yet</h3>
+                    <p>Your submitted donations will appear here.</p>
+
+                    <a href="{{ url_for('donor_dashboard') }}" class="donate-item-button">
+                        Explore Relief Needs
+                    </a>
+                </div>
+
+            {% endif %}
+
+        </section>
+
+    </main>
+
+</div>
+
+</body>
+</html>

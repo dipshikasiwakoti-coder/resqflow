@@ -1,0 +1,196 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Deliveries | ResQFlow</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body class="dashboard-body">
+
+<div class="dashboard-layout">
+
+    <aside class="sidebar">
+        <div class="sidebar-logo">
+            <h2>ResQFlow</h2>
+            <p>ADMIN PANEL</p>
+        </div>
+
+        <nav class="sidebar-nav">
+            <a href="{{ url_for('admin_dashboard') }}">Dashboard</a>
+            <a href="{{ url_for('admin_wards') }}">Ward Verification</a>
+            <a href="{{ url_for('admin_requests') }}">Manage Requests</a>
+            <a href="{{ url_for('admin_donations') }}">Manage Donations</a>
+            <a href="{{ url_for('admin_deliveries') }}" class="active">Manage Deliveries</a>
+            <a href="{{ url_for('transparency') }}">Transparency Records</a>
+            <a href="{{ url_for('about') }}">About Us</a>
+        </nav>
+
+        <a href="{{ url_for('logout') }}" class="sidebar-logout">Logout</a>
+    </aside>
+
+    <main class="dashboard-main">
+
+        <div class="dashboard-welcome">
+            <p class="dashboard-eyebrow">ADMINISTRATION</p>
+            <h1>Manage Deliveries</h1>
+            <p>Monitor donor deliveries and update their progress.</p>
+        </div>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% for category, message in messages %}
+                <div class="form-message {{ category }}">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endwith %}
+
+        <section class="admin-deliveries-section">
+
+            <div class="section-heading">
+                <h2>All Deliveries</h2>
+                <p>Track donated supplies and their delivery status.</p>
+            </div>
+
+            {% if deliveries %}
+
+                {% for delivery in deliveries %}
+
+                    <div class="admin-delivery-card">
+
+                        <div class="admin-delivery-header">
+                            <div>
+                                <h2>Delivery #{{ delivery.id }}</h2>
+                                <p>Submitted: {{ delivery.created_at }}</p>
+                            </div>
+
+                            <span class="delivery-status status-{{ delivery.status|lower|replace(' ', '-') }}">
+                                {{ delivery.status }}
+                            </span>
+                        </div>
+
+                        <div class="admin-delivery-donor">
+                            <h3>Donor Information</h3>
+                            <p><strong>Name:</strong> {{ delivery.donor_name }}</p>
+                            <p><strong>Email:</strong> {{ delivery.donor_email }}</p>
+                        </div>
+
+                        {% if delivery.delivery_note %}
+                            <div class="admin-delivery-note">
+                                <strong>Delivery Note:</strong>
+                                <p>{{ delivery.delivery_note }}</p>
+                            </div>
+                        {% endif %}
+
+                        <div class="admin-delivery-items">
+                            <h3>Items in This Delivery</h3>
+
+                            {% if delivery_items[delivery.id] %}
+
+                                <div class="table-wrapper">
+                                    <table class="delivery-items-table">
+                                        <thead>
+                                            <tr>
+                                                <th>Item</th>
+                                                <th>Category</th>
+                                                <th>Quantity</th>
+                                                <th>Receiving Ward</th>
+                                            </tr>
+                                        </thead>
+
+                                        <tbody>
+                                            {% for item in delivery_items[delivery.id] %}
+                                                <tr>
+                                                    <td>{{ item.item_name }}</td>
+                                                    <td>{{ item.category }}</td>
+                                                    <td>{{ item.quantity }} {{ item.unit }}</td>
+                                                    <td>
+                                                        {{ item.office_name }},
+                                                        Ward {{ item.ward_number }}
+                                                    </td>
+                                                </tr>
+                                            {% endfor %}
+                                        </tbody>
+                                    </table>
+                                </div>
+
+                            {% else %}
+                                <p>No items assigned to this delivery.</p>
+                            {% endif %}
+                        </div>
+
+                        {% if delivery.delivered_at %}
+                            <p class="delivery-completed-date">
+                                <strong>Delivered on:</strong> {{ delivery.delivered_at }}
+                            </p>
+                        {% endif %}
+
+                        {% if delivery.status not in ['Delivered', 'Cancelled'] %}
+
+                            <form
+                                method="POST"
+                                action="{{ url_for('update_delivery_status', delivery_id=delivery.id) }}"
+                                class="delivery-status-form"
+                            >
+
+                                <label for="status-{{ delivery.id }}">
+                                    Update Delivery Status
+                                </label>
+
+                                <select name="status" id="status-{{ delivery.id }}" required>
+
+                                    {% if delivery.status == 'Prepared' %}
+                                        <option value="Prepared" selected>Prepared</option>
+                                        <option value="In Transit">In Transit</option>
+                                        <option value="Delivered">Delivered</option>
+                                        <option value="Cancelled">Cancelled</option>
+
+                                    {% elif delivery.status == 'In Transit' %}
+                                        <option value="In Transit" selected>In Transit</option>
+                                        <option value="Delivered">Delivered</option>
+                                        <option value="Cancelled">Cancelled</option>
+                                    {% endif %}
+
+                                </select>
+
+                                <button type="submit" class="update-delivery-btn">
+                                    Update Status
+                                </button>
+
+                            </form>
+
+                        {% else %}
+
+                            <p class="delivery-locked-message">
+                                {% if delivery.status == 'Delivered' %}
+                                    This delivery has been completed. Its record is locked.
+                                {% else %}
+                                    This delivery has been cancelled. It cannot be reopened.
+                                {% endif %}
+                            </p>
+
+                        {% endif %}
+
+                    </div>
+
+                {% endfor %}
+
+            {% else %}
+
+                <div class="empty-state">
+                    <h3>No Deliveries Yet</h3>
+                    <p>Deliveries will appear here once donors create them.</p>
+                </div>
+
+            {% endif %}
+
+        </section>
+
+    </main>
+
+</div>
+
+</body>
+</html>
