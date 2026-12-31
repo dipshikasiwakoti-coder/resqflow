@@ -86,10 +86,10 @@ a {
 
     background:
         linear-gradient(
-            rgba(48, 10, 25, 0.76),
-            rgba(48, 10, 25, 0.82)
+            rgba(48, 10, 25, 0.35),
+            rgba(48, 10, 25, 0.45)
         ),
-        url("../images/relief-background.jpg");
+        url("../images/relief-background.png");
 
     background-size: cover;
     background-position: center;
